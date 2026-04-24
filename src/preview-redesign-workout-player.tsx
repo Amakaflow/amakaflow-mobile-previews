@@ -1,0 +1,8 @@
+/** Preview entry for the redesigned Workout Player surface. AMA-1595. */
+import { createRoot } from 'react-dom/client';
+import './styles/redesign-tokens.css';
+import { PhonePreview } from './components/redesign/preview-helpers';
+import { PlayerScreen } from './components/redesign/screens/main';
+
+const root = document.getElementById('root');
+if (root) createRoot(root).render(<PhonePreview Screen={PlayerScreen} />);
