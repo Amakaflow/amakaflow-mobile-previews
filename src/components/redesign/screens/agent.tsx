@@ -442,3 +442,161 @@ export function HomeRedFlagScreen(props: ScreenProps) {
 export function HomeLowConfScreen(props: ScreenProps) {
   return <HomeWithBanner {...props} kind="lowconf" />;
 }
+
+// ─── Telegram Setup (AMA-1617) ────────────────────────────────────────────────
+
+const TG_BLUE = '#29B6F6';
+
+const PaperPlane = ({ size = 56 }: { size?: number }) => (
+  <svg width={size} height={size} viewBox="0 0 48 48" style={{ display: 'block' }}>
+    <circle cx="24" cy="24" r="24" fill={TG_BLUE} />
+    <path
+      d="M11 23.4 L37 13.2 c1.4-.5 2.6.6 2.2 2 L34.8 35.2 c-.3 1.2-1.6 1.5-2.5.8 L25.6 30.7 l-3.4 3.3 c-.4.4-.8.6-1.3.4 l.4-6.5 12-10.8 c.5-.5-.1-.7-.8-.3 L18 23.5 l-6.7-2.1 c-1.4-.4-1.4-1.4.7-2z"
+      fill="#fff"
+    />
+  </svg>
+);
+
+type TelegramPhase = 'idle' | 'polling' | 'done';
+
+function TelegramSetupScreenInner({ nav, forceState }: ScreenProps & { forceState?: TelegramPhase }) {
+  const [internal, setInternal] = useState<TelegramPhase>('idle');
+  const phase = forceState ?? internal;
+
+  useEffect(() => {
+    if (forceState) return;
+    if (phase === 'polling') {
+      const t = setTimeout(() => setInternal('done'), 2400);
+      return () => clearTimeout(t);
+    }
+  }, [phase, forceState]);
+
+  return (
+    <>
+      <TopBar
+        left={phase === 'polling' ? undefined : <Icon name="chevL" size={18} />}
+        onLeft={phase === 'polling' ? undefined : () => nav?.('pairing')}
+        right={phase === 'idle'
+          ? <span className="af-label">STEP 5 OF 6</span>
+          : undefined}
+      />
+      <div style={{
+        flex: 1, display: 'flex', flexDirection: 'column',
+        alignItems: 'center', justifyContent: 'center',
+        padding: '0 28px 40px',
+      }}>
+        {phase === 'idle' && (
+          <>
+            <PaperPlane />
+            <div className="af-h1" style={{ fontSize: 26, marginTop: 26, letterSpacing: '-0.015em', textAlign: 'center' }}>
+              Connect Telegram
+            </div>
+            <div className="af-muted" style={{ fontSize: 14, marginTop: 14, textAlign: 'center', lineHeight: 1.6, maxWidth: 280 }}>
+              Your morning briefings, evening check-ins, and workout swaps all happen in Telegram. Two taps to connect.
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: 36, width: '100%', alignItems: 'center' }}>
+              <button
+                onClick={() => setInternal('polling')}
+                style={{
+                  background: TG_BLUE, color: '#000', border: '1px solid transparent',
+                  borderRadius: 12, padding: '14px 24px', maxWidth: 280, width: '100%',
+                  fontWeight: 500, cursor: 'pointer', display: 'inline-flex',
+                  alignItems: 'center', justifyContent: 'center', gap: 8, fontSize: 15,
+                }}
+              >
+                Open Telegram <Icon name="chevR" size={14} />
+              </button>
+              <button
+                onClick={() => nav?.('home')}
+                style={{ all: 'unset', cursor: 'pointer', marginTop: 14, fontSize: 13, color: 'var(--fg-muted)', padding: '6px 12px' }}
+              >
+                Skip for now
+              </button>
+            </div>
+          </>
+        )}
+
+        {phase === 'polling' && (
+          <>
+            <PaperPlane />
+            <div className="af-h1" style={{ fontSize: 26, marginTop: 26, letterSpacing: '-0.015em', textAlign: 'center' }}>
+              Connect Telegram
+            </div>
+            <div className="af-muted" style={{ fontSize: 14, marginTop: 14, textAlign: 'center', lineHeight: 1.6, maxWidth: 280 }}>
+              Your morning briefings, evening check-ins, and workout swaps all happen in Telegram. Two taps to connect.
+            </div>
+            <div style={{
+              marginTop: 36, display: 'flex', alignItems: 'center', gap: 12,
+              padding: '14px 18px', borderRadius: 999,
+              background: 'var(--bg-subtle)', border: '1px solid var(--border)',
+            }}>
+              <style>{`@keyframes af-spin { to { transform: rotate(360deg); } }`}</style>
+              <div style={{
+                width: 16, height: 16, borderRadius: 999,
+                border: '2px solid var(--border)', borderTopColor: TG_BLUE,
+                animation: 'af-spin 0.85s linear infinite',
+              }} />
+              <span className="af-muted" style={{ fontSize: 13 }}>Waiting for Telegram confirmation…</span>
+            </div>
+            <div className="af-muted af-mono" style={{ fontSize: 10, marginTop: 14, textAlign: 'center', maxWidth: 240, lineHeight: 1.5 }}>
+              Tap <span style={{ color: 'var(--fg)', fontWeight: 500 }}>START</span> in the AmakaFlow Telegram chat to confirm.
+            </div>
+          </>
+        )}
+
+        {phase === 'done' && (
+          <>
+            <div style={{
+              width: 64, height: 64, borderRadius: 999,
+              background: 'color-mix(in oklch, var(--ready-high), transparent 82%)',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+            }}>
+              <div style={{
+                width: 44, height: 44, borderRadius: 999,
+                background: 'var(--ready-high)', display: 'flex',
+                alignItems: 'center', justifyContent: 'center', color: '#000',
+              }}>
+                <Icon name="check" size={22} />
+              </div>
+            </div>
+            <div className="af-h1" style={{ fontSize: 24, marginTop: 22, color: 'var(--ready-high)', fontWeight: 600, textAlign: 'center', letterSpacing: '-0.015em' }}>
+              Telegram connected
+            </div>
+            <div className="af-muted" style={{ fontSize: 13, marginTop: 12, textAlign: 'center', lineHeight: 1.6, maxWidth: 260 }}>
+              You'll get your first briefing tomorrow at 6am. Reply any time to swap, log, or ask a question.
+            </div>
+            <div style={{ marginTop: 36, width: '100%', display: 'flex', justifyContent: 'center' }}>
+              <button
+                onClick={() => nav?.('home')}
+                style={{
+                  background: 'var(--accent)', color: '#000', border: 'none',
+                  borderRadius: 12, padding: '14px 24px', maxWidth: 280, width: '100%',
+                  fontWeight: 600, cursor: 'pointer', display: 'inline-flex',
+                  alignItems: 'center', justifyContent: 'center', gap: 8, fontSize: 15,
+                }}
+              >
+                Continue <Icon name="chevR" size={14} />
+              </button>
+            </div>
+          </>
+        )}
+      </div>
+    </>
+  );
+}
+
+export function TelegramSetupScreen(props: ScreenProps) {
+  return <TelegramSetupScreenInner {...props} />;
+}
+
+export function TelegramIdleScreen(props: ScreenProps) {
+  return <TelegramSetupScreenInner {...props} forceState="idle" />;
+}
+
+export function TelegramPollingScreen(props: ScreenProps) {
+  return <TelegramSetupScreenInner {...props} forceState="polling" />;
+}
+
+export function TelegramDoneScreen(props: ScreenProps) {
+  return <TelegramSetupScreenInner {...props} forceState="done" />;
+}
