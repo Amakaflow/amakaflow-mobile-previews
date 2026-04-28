@@ -243,3 +243,6 @@
 .af-row { display: flex; align-items: center; padding: 12px 0;
   border-bottom: 1px solid var(--border); gap: 12px; }
 .af-row:last-child { border-bottom: none; }
+
+/* AMA-1596 agent screen helpers */
+@keyframes af-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
